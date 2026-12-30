@@ -59,7 +59,6 @@ def test_directly_calling_login_endpoint(
         match=[
             matchers.urlencoded_params_matcher(
                 {
-                    "client_id": settings.OPENID_CLIENT_ID,
                     "code": "code.foobar123",
                     "grant_type": "authorization_code",
                     "redirect_uri": settings.OPENID_BASE_URI
@@ -147,7 +146,6 @@ def test_directly_accessing_protected_resource(
         match=[
             matchers.urlencoded_params_matcher(
                 {
-                    "client_id": settings.OPENID_CLIENT_ID,
                     "code": "code.foobar123",
                     "grant_type": "authorization_code",
                     "redirect_uri": settings.OPENID_BASE_URI
@@ -302,7 +300,6 @@ def test_error_during_code_exchange(
         match=[
             matchers.urlencoded_params_matcher(
                 {
-                    "client_id": settings.OPENID_CLIENT_ID,
                     "code": "code.foobar123",
                     "grant_type": "authorization_code",
                     "redirect_uri": settings.OPENID_BASE_URI
