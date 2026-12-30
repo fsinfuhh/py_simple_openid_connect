@@ -180,7 +180,6 @@ def dummy_token_response(response_mock):
         match=[
             matchers.urlencoded_params_matcher(
                 {
-                    "client_id": "test-client-id",
                     "code": "code.foobar123",
                     "grant_type": "authorization_code",
                     "redirect_uri": "https://app.example.com/login-callback",

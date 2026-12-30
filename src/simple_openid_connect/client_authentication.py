@@ -11,6 +11,7 @@ For more information visit `Section 9 of OpenID Connect Core 1.0 <https://openid
 
 import abc
 
+from furl import Query
 from requests import models
 from requests.auth import AuthBase, HTTPBasicAuth
 
@@ -22,6 +23,8 @@ class ClientAuthenticationMethod(AuthBase, metaclass=abc.ABCMeta):
     A base class for client authentication methods which describes the interface that each method implements to authenticate requests.
 
     This class also extends requests :class:`AuthBase` so that all derived implementations can directly be used with requests to authenticate something.
+
+    Depending on the authentication method, the client_id must be provided in the urlencoded request body, or must be omitted if the authentication method provides it by any other means.
     """
 
     NAME: str
@@ -39,6 +42,8 @@ class ClientAuthenticationMethod(AuthBase, metaclass=abc.ABCMeta):
 class NoneAuth(ClientAuthenticationMethod):
     """
     The Client does not authenticate itself at the Token Endpoint, either because it uses only the Implicit Flow (and so does not use the Token Endpoint) or because it is a Public Client with no Client Secret or other authentication mechanism.
+
+    This authentication method adds client_id to the body application/x-www-form-urlencoded requests. This is only supported when the data= arguement to the request is a string (as opposed to bytes or a file descriptor).
     """
 
     NAME = "none"
@@ -47,6 +52,16 @@ class NoneAuth(ClientAuthenticationMethod):
         self._client_id = client_id
 
     def __call__(self, r: models.PreparedRequest) -> models.PreparedRequest:
+        if r.headers.get("Content-Type", "") == "application/x-www-form-urlencoded":
+            if isinstance(r.body, str):
+                body = r.body
+            else:
+                raise NotImplementedError(
+                    f"NoneAuth only supports authenticating application/x-www-form-urlencoded requests with a body of type str, not {type(r.body)})"
+                )
+            query = Query(body)
+            query.params["client_id"] = self._client_id
+            r.body = query.encode()
         return r
 
     @property

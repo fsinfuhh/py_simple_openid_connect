@@ -36,7 +36,6 @@ def exchange_refresh_token(
     request_msg = TokenRequest(
         grant_type="refresh_token",
         refresh_token=refresh_token,
-        client_id=client_authentication.client_id,
     )
     response = session.post(
         token_endpoint,

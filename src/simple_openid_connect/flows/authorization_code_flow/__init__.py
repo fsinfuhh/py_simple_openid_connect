@@ -155,7 +155,6 @@ def exchange_code_for_tokens(
     request_msg = TokenRequest(
         code=authentication_response.code,
         redirect_uri=redirect_uri,
-        client_id=client_authentication.client_id,
         grant_type="authorization_code",
         code_verifier=code_verifier,
         code_challenge=code_challenge,
